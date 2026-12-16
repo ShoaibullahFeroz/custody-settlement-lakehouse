@@ -1,0 +1,20 @@
+version: 2
+sources:
+  - name: raw
+    database: CUSTODY
+    schema: RAW
+    freshness:
+      warn_after: {count: 26, period: hour}
+      error_after: {count: 50, period: hour}
+    tables:
+      - name: trades
+        loaded_at_field: ingested_at
+        columns:
+          - name: trade_id
+            tests: [not_null]
+      - name: positions
+        loaded_at_field: ingested_at
+      - name: cash_balances
+      - name: securities
+      - name: corporate_actions
+      - name: settlements
