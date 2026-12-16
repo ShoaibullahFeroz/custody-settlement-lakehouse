@@ -1,0 +1,5 @@
+# Runtime (cloud jobs). Core package and tests need only the standard library.
+pyspark>=3.5
+boto3>=1.34
+dbt-snowflake>=1.8
+apache-airflow>=2.9

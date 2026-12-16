@@ -1,0 +1,22 @@
+# Local dev: Airflow + Postgres metadata. Spark/Snowflake run in cloud;
+# unit tests and the demo need neither (see README).
+services:
+  postgres:
+    image: postgres:16
+    environment: {POSTGRES_USER: airflow, POSTGRES_PASSWORD: airflow, POSTGRES_DB: airflow}
+    volumes: [pgdata:/var/lib/postgresql/data]
+  airflow:
+    image: apache/airflow:2.9.3
+    depends_on: [postgres]
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    volumes:
+      - ./airflow/dags:/opt/airflow/dags
+      - ./dbt:/opt/custody/dbt
+      - ./spark_jobs:/opt/custody/spark_jobs
+      - ./scripts:/opt/custody/scripts
+    ports: ["8080:8080"]
+    command: standalone
+volumes: {pgdata: {}}

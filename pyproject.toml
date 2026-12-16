@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "custody-settlement-lakehouse"
+version = "0.1.0"
+description = "Custody settlement lakehouse: Spark, Snowflake, dbt, Airflow, S3"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+spark = ["pyspark>=3.5"]
+aws = ["boto3>=1.34"]
+dev = ["pytest>=8", "pyyaml>=6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
