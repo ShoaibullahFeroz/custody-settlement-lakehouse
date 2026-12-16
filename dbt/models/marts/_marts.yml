@@ -1,0 +1,27 @@
+version: 2
+models:
+  - name: fct_settlement_fails
+    description: Unsettled trades past settle date, aged. Ops works this daily.
+    columns:
+      - name: trade_id
+        tests: [not_null, unique]
+      - name: account_id
+        tests: [not_null]
+      - name: aging_bucket
+        tests:
+          - accepted_values: {values: ['1-3', '4-7', '8-30', '30+']}
+  - name: fct_positions
+    columns:
+      - name: cusip
+        tests:
+          - relationships:
+              to: ref('stg_securities')
+              field: cusip
+      - name: quantity
+        tests: [not_null]
+  - name: fct_account_nav
+    columns:
+      - name: account_id
+        tests: [not_null]
+      - name: nav
+        tests: [not_null]
