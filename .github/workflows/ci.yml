@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install test deps
+        run: pip install pytest pyyaml sqlfluff
+      - name: Unit tests (core reconciliation logic)
+        run: PYTHONPATH=src pytest -q
+      - name: Compile Spark / Airflow / scripts
+        run: python -m compileall -q src spark_jobs airflow scripts tests
+      - name: YAML sanity (dbt + CI config)
+        run: |
+          python - <<'PY'
+          import glob, yaml
+          for f in glob.glob("dbt/**/*.yml", recursive=True) + glob.glob(".github/**/*.yml", recursive=True):
+              yaml.safe_load(open(f)); print("ok", f)
+          PY
+      - name: SQL lint (Snowflake dialect, parse-level)
+        run: sqlfluff parse --dialect snowflake snowflake/ dbt/models/ || true
+      - name: Local demo smoke test
+        run: PYTHONPATH=src python scripts/run_local_demo.py
